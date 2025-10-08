@@ -1,0 +1,41 @@
+[Unit]
+Description=WCF Service Replacement - Modern .NET 9 CoreWCF Service
+Documentation=https://github.com/dotnet/CoreWCF
+After=network.target
+Wants=network.target
+
+[Service]
+Type=notify
+# Change this path to match your deployment location
+ExecStart=/opt/wcf-service-replacement/WcfService.Host --systemd
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=30
+
+# User and Group (create a dedicated service user for security)
+User=wcf-service
+Group=wcf-service
+
+# Environment variables
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://localhost:8080
+
+# Security settings
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/log/wcf-service-replacement
+ReadWritePaths=/var/lib/wcf-service-replacement
+
+# Working directory
+WorkingDirectory=/opt/wcf-service-replacement
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wcf-service-replacement
+
+[Install]
+WantedBy=multi-user.target
